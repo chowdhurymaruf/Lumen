@@ -38,19 +38,22 @@
                     <div class="form-group">
                         <label for="name">Name</label>
                         <input type="text" id="name"
-                        placeholder="Name" required>
+                        placeholder="Name" aria-describedby="nameError" required>
+                        <span class="error" id="nameError"></span>
                     </div>
 
                     <div class="form-group">
                         <label for="email">Email</label>
                         <input type="email" id="email"
-                        placeholder="email@email.com" required>
+                        placeholder="email@email.com" aria-describedby="emailError" required>
+                        <span class="error" id="emailError"></span>
                     </div>
 
                     <div class="form-group">
                         <label for="password">Password</label>
                         <input type="password" id="password"
-                        placeholder="********" required>
+                        placeholder="********" aria-describedby="passwordError" required>
+                        <span class="error" id="passwordError"></span>
                     </div>
 
                     <div class="form-group">
@@ -60,7 +63,8 @@
 
                         <input type="password"
                         id="confirmPassword"
-                        placeholder="********" required>
+                        placeholder="********" aria-describedby="confirmPasswordError" required>
+                        <span class="error" id="confirmPasswordError"></span>
                     </div>
 
                 </div>
