@@ -1,34 +1,50 @@
+const registrationForm = document.getElementById("registrationForm");
+const nameInput = document.getElementById("name");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirmPassword");
+const message = document.getElementById("message");
 
-document.getElementById("registrationForm")
-.addEventListener("submit", function(event) {
+registrationForm.noValidate = true;
 
-    // Stop the form from refreshing
+registrationForm.addEventListener("submit", function (event) {
     event.preventDefault();
+    message.textContent = "";
 
-    // Get password values
-    let password =
-    document.getElementById("password").value;
-
-    let confirmPassword =
-    document.getElementById("confirmPassword").value;
-
-    // Check passwords
-    if (password !== confirmPassword) {
-
-        alert("Password does not match!");
-
+    const emailValue = email.value.trim();
+    let emailError = "";
+    if (!emailValue) {
+        emailError = "Email is required.";
+    } else if (email.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+        emailError = "Invalid email address.";
     }
 
-    else {
-
-        document.getElementById("message").innerHTML =
-        "Registration Successful!";
-
-        alert("Welcome to Lumen!");
-
-        // Clear the form
-        document.getElementById("registrationForm").reset();
-
+    let confirmPasswordError = "";
+    if (!confirmPassword.value.trim()) {
+        confirmPasswordError = "Confirm your password.";
+    } else if (password.value !== confirmPassword.value) {
+        confirmPasswordError = "Passwords do not match.";
     }
 
+    const fieldErrors = [
+        [nameInput, nameInput.value.trim() ? "" : "Name is required."],
+        [email, emailError],
+        [password, password.value.trim() ? "" : "Password is required."],
+        [confirmPassword, confirmPasswordError]
+    ];
+
+    for (const [field, error] of fieldErrors) {
+        document.getElementById(field.id + "Error").textContent = error;
+        field.setAttribute("aria-invalid", String(Boolean(error)));
+    }
+
+    const firstInvalidField = fieldErrors.find(([, error]) => error);
+    if (firstInvalidField) {
+        firstInvalidField[0].focus();
+        return;
+    }
+
+    message.textContent = "Registration Successful!";
+    alert("Welcome to Lumen!");
+    registrationForm.reset();
 });

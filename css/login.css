@@ -63,6 +63,14 @@ body {
     font-size: 15px;
 }
 
+.error:not(:empty) {
+    display: block;
+    margin-top: 5px;
+    color: #b42318;
+    font-size: 13px;
+    text-align: left;
+}
+
 #loginButton {
     width: 100%;
     padding: 13px;

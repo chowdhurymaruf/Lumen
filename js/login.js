@@ -11,6 +11,10 @@ const loginButton = document.getElementById("loginButton");
 const signupLink = document.getElementById("signupLink");
 
 const message = document.getElementById("message");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+
+loginForm.noValidate = true;
 
 let loginMode = "user";
 
@@ -64,47 +68,41 @@ adminButton.addEventListener("click", function () {
 
 // Handle form submission
 loginForm.addEventListener("submit", function (event) {
-
     event.preventDefault();
+    message.innerText = "";
 
-    if (!loginForm.reportValidity()) {
+    const emailValue = email.value.trim();
+    let emailError = "";
+    if (!emailValue) {
+        emailError = "Email is required.";
+    } else if (email.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+        emailError = "Invalid email address.";
+    }
+
+    const passwordError = password.value.trim() ? "" : "Password is required.";
+    document.getElementById("emailError").textContent = emailError;
+    document.getElementById("passwordError").textContent = passwordError;
+    email.setAttribute("aria-invalid", String(Boolean(emailError)));
+    password.setAttribute("aria-invalid", String(Boolean(passwordError)));
+
+    if (emailError || passwordError) {
+        (emailError ? email : password).focus();
         return;
     }
 
     if (loginMode === "admin") {
-
         message.innerText =
             "Admin form validated. Authentication is not connected yet.";
-
-} else {
-
-    let email = document.getElementById("email").value;
-    let password = document.getElementById("password").value;
-
-    let matchedUser = null;
-
-    // Check user credentials
-    for (let i = 0; i < users.length; i++) {
-
-        if (users[i].email === email &&
-            users[i].password === password) {
-
-            matchedUser = users[i];
-            break;
-        }
+        return;
     }
 
-    // Check login result
-    if (matchedUser !== null) {
+    const matchedUser = users.some(function (user) {
+        return user.email === emailValue && user.password === password.value;
+    });
 
+    if (matchedUser) {
         window.location.href = "home.html";
-
     } else {
-
-        message.innerText =
-            "Incorrect email or password!";
-
+        message.innerText = "Incorrect email or password!";
     }
-
-}
 });
