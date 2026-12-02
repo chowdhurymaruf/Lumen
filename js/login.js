@@ -12,6 +12,10 @@ const signupLink = document.getElementById("signupLink");
 
 const message = document.getElementById("message");
 
+const email = document.getElementById("email");
+
+const password = document.getElementById("password");
+
 let loginMode = "user";
 
 // Switch between User and Admin login
@@ -56,6 +60,29 @@ loginForm.addEventListener("submit", function (event) {
     if (!loginForm.reportValidity()) {
         return;
     }
+
+    // E-mail Validation
+
+    if (email.value.trim() === "") 
+    {
+        showError(email, "emailError", "Email is required.");
+        valid = false;
+    }
+     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) 
+    {
+        showError(email, "emailError", "Invalid email address.");
+        valid = false;
+    } 
+    else 
+    {
+    showSuccess(email);
+    }
+
+    if(password.value.trim()==="")
+    {
+        showError()
+    }   
+        
 
     if (loginMode === "admin") {
 
