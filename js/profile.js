@@ -1,14 +1,16 @@
-// ekhon ekta email dhore nilam, pore login theke asbe
-const email = "a@gmail.com";
-
 function row(icon, text) {
   return `<div class="info-row"><img src="icons/${icon}.png" alt=""><span>${text}</span></div>`;
 }
 
-fetch("data/profiles.json")
+fetch("php/profile.php")
   .then(res => res.json())
-  .then(profiles => {
-    const user = profiles.find(p => p.email === email);
+  .then(result => {
+    if (!result.success) {
+      alert(result.message);
+      return;
+    }
+
+    const user = result.profile;
 
     document.getElementById("avatar").src = user.avatar;
     document.getElementById("name").textContent = user.name;
@@ -23,4 +25,7 @@ fetch("data/profiles.json")
 
     document.getElementById("working").innerHTML = user.working_on.map(w => row("working", w)).join("");
     document.getElementById("skills").innerHTML = user.skills.map(s => row("skill", s)).join("");
+  })
+  .catch(() => {
+    alert("Server error. Please try again.");
   });
