@@ -12,6 +12,7 @@ foreach ($users as $u) {
 }
 
 $users[] = [
+    "user_id" => date("YmdHis") . str_replace(".", "", (string) microtime(true)),
     "name" => $input["name"],
     "email" => $input["email"],
     "password" => $input["password"],
