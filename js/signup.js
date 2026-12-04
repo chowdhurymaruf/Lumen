@@ -58,9 +58,8 @@ registrationForm.addEventListener("submit", function (event) {
     .then(res => res.json())
     .then(result => {
         if (result.success) {
-            message.textContent = "Registration Successful!";
-            alert("Welcome to Lumen!");
-            registrationForm.reset();
+            alert("Registration Successful! Welcome to Lumen!");
+            window.location.href = "login.html";
         } else {
             document.getElementById("emailError").textContent = result.message;
             email.focus();

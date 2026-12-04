@@ -24,20 +24,8 @@
         "role": "Student"
     },
     {
-        "name": "shihab2",
-        "email": "shihab2@gmail.com",
-        "password": "shihab1234",
-        "role": "Student"
-    },
-    {
-        "name": "SHIHAB KHAN",
-        "email": "shihabkhan@gmail.com",
-        "password": "shihab1234",
-        "role": "Student"
-    },
-    {
-        "user_id": "2026120417275017964016704461",
-        "name": "SHIHAB KHAN",
+        "user_id": "2026120419130417964079846408",
+        "name": "Shihab Khan",
         "email": "touhiduzzamankhanshihab@gmail.com",
         "password": "shihab1234",
         "role": "Student"
