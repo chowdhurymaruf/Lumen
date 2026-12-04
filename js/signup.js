@@ -43,8 +43,30 @@ registrationForm.addEventListener("submit", function (event) {
         firstInvalidField[0].focus();
         return;
     }
+    const role = document.querySelector('input[name="role"]:checked').value;
 
-    message.textContent = "Registration Successful!";
-    alert("Welcome to Lumen!");
-    registrationForm.reset();
+    fetch("php/signup.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name: nameInput.value.trim(),
+            email: emailValue,
+            password: password.value,
+            role: role
+        })
+    })
+    .then(res => res.json())
+    .then(result => {
+        if (result.success) {
+            message.textContent = "Registration Successful!";
+            alert("Welcome to Lumen!");
+            registrationForm.reset();
+        } else {
+            document.getElementById("emailError").textContent = result.message;
+            email.focus();
+        }
+    })
+    .catch(() => {
+        message.textContent = "Server error. Please try again.";
+    });
 });

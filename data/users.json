@@ -1,0 +1,26 @@
+[
+    {
+        "name": "Rahim Ahmed",
+        "email": "a@gmail.com",
+        "password": "12345678",
+        "role": "student"
+    },
+    {
+        "name": "Emily Watson",
+        "email": "b@gmail.com",
+        "password": "12345678",
+        "role": "teacher"
+    },
+    {
+        "name": "Hasan Mahmud",
+        "email": "c@gmail.com",
+        "password": "12345678",
+        "role": "student"
+    },
+    {
+        "name": "shihab",
+        "email": "shihab@gmail.com",
+        "password": "shihab1234",
+        "role": "Student"
+    }
+]
