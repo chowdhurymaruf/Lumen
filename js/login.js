@@ -18,21 +18,6 @@ loginForm.noValidate = true;
 
 let loginMode = "user";
 
-// Predefined user accounts
-let users = [
-    {
-        email: "student@gmail.com",
-        password: "12345",
-        role: "Student"
-    },
-    {
-        email: "teacher@gmail.com",
-        password: "teacher123",
-        role: "Teacher"
-    }
-];
-
-// Switch between User and Admin login
 adminButton.addEventListener("click", function () {
 
     if (loginMode === "user") {
@@ -66,7 +51,6 @@ adminButton.addEventListener("click", function () {
 
 });
 
-// Handle form submission
 loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
     message.innerText = "";
@@ -96,13 +80,23 @@ loginForm.addEventListener("submit", function (event) {
         return;
     }
 
-    const matchedUser = users.some(function (user) {
-        return user.email === emailValue && user.password === password.value;
+    fetch("php/login.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            email: emailValue,
+            password: password.value
+        })
+    })
+    .then(res => res.json())
+    .then(result => {
+        if (result.success) {
+            window.location.href = "home.html";
+        } else {
+            message.innerText = result.message;
+        }
+    })
+    .catch(() => {
+        message.innerText = "Server error. Please try again.";
     });
-
-    if (matchedUser) {
-        window.location.href = "home.html";
-    } else {
-        message.innerText = "Incorrect email or password!";
-    }
 });
