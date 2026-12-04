@@ -29,5 +29,19 @@
         "email": "touhiduzzamankhanshihab@gmail.com",
         "password": "shihab1234",
         "role": "Student"
+    },
+    {
+        "user_id": "2026120420593317964143730326",
+        "name": "Maruf Hossain Chowdhury",
+        "email": "durlov101@gmail.com",
+        "password": "12345",
+        "role": "Student"
+    },
+    {
+        "user_id": "202612042130461796416246778",
+        "name": "Trisha",
+        "email": "sarkar@gmail.com",
+        "password": "1234",
+        "role": "Student"
     }
 ]

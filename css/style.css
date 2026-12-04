@@ -60,6 +60,7 @@ body {
   font-weight: 600;
 }
 .login-btn:hover { background: #4338ca; }
+.login-btn[hidden] { display: none; }
 
 .layout {
   display: flex;
@@ -217,15 +218,43 @@ body {
 
 /* left column */
 .profile-side { text-align: center; }
-.profile-avatar {
+.profile-avatar-wrap {
   position: relative;
   width: 120px;
   height: 120px;
-  margin-top: -60px;
+  margin: -60px auto 0;
+}
+
+.profile-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   border: 4px solid #fff;
   background: #fff;
   object-fit: cover;
+}
+
+.profile-avatar-edit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font: 26px/1 "Segoe UI Symbol", sans-serif;
+  cursor: pointer;
+}
+
+.profile-avatar-edit[hidden] { display: none; }
+.profile-avatar-edit:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 .profile-name { margin-top: 10px; font-size: 22px; }
 .rating {
@@ -297,3 +326,93 @@ a.info-row:hover { color: var(--primary); }
   .menu-item { justify-content: center; }
   .search-box { display: none; }
 }
+.profile-empty-row { display: none !important; }
+
+.profile-edit-button {
+  display: block;
+  margin: 12px auto 0;
+}
+
+.profile-edit-button[hidden] { display: none; }
+.profile-status:empty, .profile-form-error:empty { display: none; }
+.profile-status { margin: 8px 0; }
+
+.profile-editor {
+  width: min(620px, calc(100% - 32px));
+  max-height: 90vh;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.profile-editor::backdrop { background: rgb(15 23 42 / 55%); }
+
+.profile-edit-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.profile-edit-fields label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.profile-edit-fields input, .profile-edit-fields textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #aab3c5;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: normal;
+}
+
+.profile-edit-fields textarea { resize: vertical; }
+.profile-photo-field { grid-column: 1 / -1; }
+.profile-edit-fields small { font-weight: normal; }
+.profile-field-error, .profile-form-error { color: #ad2035; }
+.profile-field-error:empty { display: none; }
+.profile-edit-fields [aria-invalid="true"] { border-color: #ad2035; }
+.profile-edit-fields input:focus, .profile-edit-fields textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.profile-form-error { color: #ad2035; margin-top: 12px; }
+
+.profile-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.profile-edit-button, .profile-editor-actions button {
+  padding: 8px 12px;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: white;
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.profile-edit-button, .profile-editor-actions button[type="submit"] {
+  background: var(--primary);
+  color: white;
+}
+
+.profile-avatar-edit:hover, .profile-edit-button:hover,
+.profile-editor-actions button[type="submit"]:hover {
+  background: #4338ca;
+}
+
+.profile-editor-actions button[type="button"]:hover {
+  background: var(--primary-light);
+}
+
+.profile-editor-actions button:disabled { opacity: .65; cursor: wait; }

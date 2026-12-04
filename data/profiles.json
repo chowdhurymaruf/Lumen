@@ -44,5 +44,24 @@
     {
         "user_id": "2026120419130417964079846408",
         "name": "Shihab Khan"
+    },
+    {
+        "user_id": "2026120420593317964143730326",
+        "name": "Maruf Hossain Chowdhury",
+        "job_title": "Software Engineer",
+        "department": "CSE",
+        "organization": "AIUB",
+        "location": "",
+        "email": "durlov101@gmail.com",
+        "phone": "",
+        "working_on": [],
+        "skills": [
+            "C, C++, Java, Python, HTML, CSS, Javascript"
+        ],
+        "avatar": "avatars\/uploads\/profile-6b132da751cf8.png"
+    },
+    {
+        "user_id": "202612042130461796416246778",
+        "name": "Trisha"
     }
 ]
