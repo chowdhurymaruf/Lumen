@@ -6,7 +6,7 @@ $input = json_decode(file_get_contents("php://input"), true);
 $email = $input["email"] ?? "";
 $password = $input["password"] ?? "";
 
-$users = json_decode(file_get_contents("../data/users.json"), true);
+$users = json_decode(file_get_contents("../data/login.json"), true);
 
 foreach ($users as $user) {
     if ($user["email"] === $email && $user["password"] === $password) {
