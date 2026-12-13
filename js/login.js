@@ -74,12 +74,6 @@ loginForm.addEventListener("submit", function (event) {
         return;
     }
 
-    if (loginMode === "admin") {
-        message.innerText =
-            "Admin form validated. Authentication is not connected yet.";
-        return;
-    }
-
     fetch("php/login.php", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -91,7 +85,7 @@ loginForm.addEventListener("submit", function (event) {
     .then(res => res.json())
     .then(result => {
         if (result.success) {
-            window.location.href = "home.html";
+            window.location.href = result.redirect;
         } else {
             message.innerText = result.message;
         }
