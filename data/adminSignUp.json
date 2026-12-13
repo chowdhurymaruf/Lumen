@@ -3,7 +3,14 @@
         "user_id": "2026dec0419130417964079846408",
         "name": "Shihab Khan",
         "email": "touhiduzzamankhanshihab@gmail.com",
-        "password": "shihab1234",
+        "password": "shihab12345",
+        "role": "Student"
+    },
+    {
+        "user_id": "2026dec1307235517971430350747",
+        "name": "Maruf Hossain Chowdhury",
+        "email": "chowdhurydurlov@gmail.com",
+        "password": "1234",
         "role": "Student"
     }
 ]

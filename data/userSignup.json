@@ -26,12 +26,5 @@
         "email": "hedar@gmail.com",
         "password": "6251",
         "role": "Student"
-    },
-    {
-        "user_id": "2026dec1307235517971430350747",
-        "name": "Maruf Hossain Chowdhury",
-        "email": "chowdhurydurlov@gmail.com",
-        "password": "1234",
-        "role": "Student"
     }
 ]
