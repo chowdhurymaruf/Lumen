@@ -28,5 +28,11 @@
         "user_id": "2026dec1307235517971430350747",
         "email": "chowdhurydurlov@gmail.com",
         "password": "1234"
+    },
+    {
+        "user_id": "2026dec1",
+        "email": "admin@gmail.com",
+        "password": "admin",
+        "role": "Admin"
     }
 ]

@@ -12,5 +12,12 @@
         "email": "chowdhurydurlov@gmail.com",
         "password": "1234",
         "role": "Student"
+    },
+    {
+        "user_id": "2026dec1",
+        "name": "admin",
+        "email": "admin@gmail.com",
+        "password": "admin",
+        "role": "Admin"
     }
 ]
