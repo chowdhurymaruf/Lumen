@@ -1,0 +1,19 @@
+[
+    {
+        "user_id": "2026dec1",
+        "name": "admin",
+        "job_title": "x",
+        "department": "x",
+        "organization": "x",
+        "location": "x",
+        "email": "admin@gmail.com",
+        "phone": "123456789",
+        "working_on": [
+            "x"
+        ],
+        "skills": [
+            "x"
+        ],
+        "avatar": ""
+    }
+]
