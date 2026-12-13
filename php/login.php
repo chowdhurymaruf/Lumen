@@ -17,7 +17,14 @@ foreach ($users as $user) {
             $_SESSION["legacy_email"] = $user["email"];
             $_SESSION["legacy_name"] = $user["name"];
         }
-        echo json_encode(["success" => true]);
+
+        $part = substr($_SESSION["user_id"], 4, 3);
+        $isAdmin = ctype_alpha($part);
+
+        echo json_encode([
+            "success" => true,
+            "redirect" => $isAdmin ? "admin-home.html" : "home.html"
+        ]);
         exit;
     }
 }
