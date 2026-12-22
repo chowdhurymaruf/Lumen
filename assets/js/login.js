@@ -86,6 +86,12 @@ loginForm.addEventListener("submit", function (event) {
     .then(result => {
         if (result.success) {
             window.location.href = result.redirect;
+        } else if (result.errors) {
+            document.getElementById("emailError").textContent = result.errors.email || "";
+            document.getElementById("passwordError").textContent = result.errors.password || "";
+            email.setAttribute("aria-invalid", String(Boolean(result.errors.email)));
+            password.setAttribute("aria-invalid", String(Boolean(result.errors.password)));
+            (result.errors.email ? email : password).focus(); 
         } else {
             message.innerText = result.message;
         }
