@@ -116,6 +116,9 @@ class Profile
         if ($updates["name"] === "") {
             return ["status" => 422, "data" => ["message" => "Enter your name."]];
         }
+        if (!preg_match("/^[\p{L}\p{M}' .-]+$/u", $updates["name"])) {
+            return ["status" => 422, "data" => ["message" => "Use only letters, spaces, periods, hyphens and apostrophes in your name."]];
+        }
         if ($updates["email"] !== "" && !filter_var($updates["email"], FILTER_VALIDATE_EMAIL)) {
             return ["status" => 422, "data" => ["message" => "Enter a valid contact email."]];
         }
