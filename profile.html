@@ -11,10 +11,11 @@
   <header class="topbar">
     <a class="logo" href="home.html">LUMEN</a>
 
-    <a class="search-box" href="under-construction.html">
+    <div class="search-box people-search">
       <img src="icons/search.png" alt="">
-      <span>Search questions, topics, people...</span>
-    </a>
+      <input type="text" id="people-query" placeholder="Search people" aria-label="Search people" autocomplete="off">
+      <div id="people-results" aria-live="polite"></div>
+    </div>
 
     <a class="login-btn" href="login.html" hidden>Log in / Sign up</a>
   </header>
@@ -107,6 +108,7 @@
   </dialog>
 
   <script src="js/profile.js"></script>
+  <script src="js/search.js"></script>
   <script src="js/session.js"></script>
 </body>
 </html>

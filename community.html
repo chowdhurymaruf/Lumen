@@ -21,10 +21,11 @@
 
         <a class="logo" href="home.html">LUMEN</a>
 
-        <a class="search-box" href="under-construction.html">
-            <img src="icons/search.png" alt="">
-            <span>Search questions, topics, people...</span>
-        </a>
+        <div class="search-box people-search">
+          <img src="icons/search.png" alt="">
+          <input type="text" id="people-query" placeholder="Search people" aria-label="Search people" autocomplete="off">
+          <div id="people-results" aria-live="polite"></div>
+        </div>
 
         <a class="login-btn" href="login.html" hidden>
             Log in / Sign up
@@ -131,6 +132,7 @@
 
 
     <script src="js/community.js"></script>
+    <script src="js/search.js"></script>
     <script src="js/session.js"></script>
 
 </body>
