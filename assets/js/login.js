@@ -79,7 +79,8 @@ loginForm.addEventListener("submit", function (event) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             email: emailValue,
-            password: password.value
+            password: password.value,
+            rememberEmail: document.getElementById("rememberEmail").checked
         })
     })
     .then(res => res.json())
