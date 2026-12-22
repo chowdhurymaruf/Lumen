@@ -53,7 +53,12 @@ class ProfileController
             if (!is_string($name) || trim($name) === "") {
                 return;
             }
-            $matches = $this->model->search(trim($name), $_SESSION["user_id"], $_SESSION["legacy_email"] ?? "");
+            $name = trim($name);
+            if (mb_strlen($name, "UTF-8") < 2 || mb_strlen($name, "UTF-8") > 30) {
+                echo "<p>Enter 2 to 30 characters to search.</p>";
+                return;
+            }
+            $matches = $this->model->search($name, $_SESSION["user_id"], $_SESSION["legacy_email"] ?? "");
             if ($matches === null) {
                 http_response_code(500);
                 return;
