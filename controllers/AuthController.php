@@ -17,8 +17,25 @@ class AuthController
     public function login()
     {
         $input = json_decode(file_get_contents("php://input"), true);
+        $errors = [];
+        $email = is_string($input["email"] ?? null) ? trim($input["email"]) : "";
+        $password = is_string($input["password"] ?? null) ? $input["password"] : "";
+
+        if ($email === "") {
+            $errors["email"] = "Email is required.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors["email"] = "Invalid email address.";
+        }
+        if (trim($password) === "") {
+            $errors["password"] = "Password is required.";
+        }
+        if (!empty($errors)) {
+            echo json_encode(["success" => false, "errors" => $errors]);
+            return;
+        }
+
         $model = new User();
-        $user = $model->login($input["email"] ?? "", $input["password"] ?? "");
+        $user = $model->login($email, $password);
         if (!$user) {
             echo json_encode(["success" => false, "message" => "Email or password is wrong!"]);
             return;
