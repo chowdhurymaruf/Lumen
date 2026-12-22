@@ -52,6 +52,7 @@ registrationForm.addEventListener("submit", function (event) {
             name: nameInput.value.trim(),
             email: emailValue,
             password: password.value,
+            confirmPassword: confirmPassword.value,
             role: role
         })
     })
@@ -60,9 +61,18 @@ registrationForm.addEventListener("submit", function (event) {
         if (result.success) {
             alert("Registration Successful! Welcome to Lumen!");
             window.location.href = "index.php?page=login";
+        } else if (result.errors) {
+            for (const [field] of fieldErrors) {
+                if (result.errors[field.id]) {
+                    document.getElementById(field.id + "Error").textContent = result.errors[field.id];
+                    field.setAttribute("aria-invalid", "true");
+                }
+            }
+            message.textContent = result.errors.role || "";
+            const invalid = fieldErrors.find(([field]) => result.errors[field.id]);
+            if (invalid) invalid[0].focus();
         } else {
-            document.getElementById("emailError").textContent = result.message;
-            email.focus();
+            message.textContent = result.message;
         }
     })
     .catch(() => {
