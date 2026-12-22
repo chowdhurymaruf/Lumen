@@ -55,7 +55,7 @@ body {
     margin: 15px 0 7px;
 }
 
-.login-card input {
+.login-card input:not([type="checkbox"]) {
     width: 100%;
     padding: 13px;
     border: 1px solid #ddd;
