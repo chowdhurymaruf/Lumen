@@ -6,6 +6,10 @@ class AuthController
 {
     public function loginForm()
     {
+        $rememberedEmail = $_COOKIE["remembered_email"] ?? "";
+        if (!filter_var($rememberedEmail, FILTER_VALIDATE_EMAIL)) {
+            $rememberedEmail = "";
+        }
         require __DIR__ . "/../views/login.php";
     }
 
@@ -35,7 +39,12 @@ class AuthController
         }
 
         $model = new User();
-        $user = $model->login($email, $password);
+        try {
+            $user = $model->login($email, $password);
+        } catch (mysqli_sql_exception $error) {
+            $this->databaseError();
+            return;
+        }
         if (!$user) {
             echo json_encode(["success" => false, "message" => "Email or password is wrong!"]);
             return;
@@ -44,13 +53,20 @@ class AuthController
         session_regenerate_id(true);
         $_SESSION = [];
         $_SESSION["user_id"] = $user["user_id"] ?? "";
-        if ($_SESSION["user_id"] === "") {
-            $_SESSION["user_id"] = "legacy:" . $user["email"];
-            $_SESSION["legacy_email"] = $user["email"];
-            $_SESSION["legacy_name"] = $user["name"] ?? "";
-        }
         $admin = new Admin();
         $isAdmin = $admin->isAdmin($_SESSION["user_id"]);
+
+        if (($input["rememberEmail"] ?? false) === true) {
+            setcookie("remembered_email", $email, [
+                "expires" => time() + 30 * 24 * 60 * 60,
+                "secure" => !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off",
+                "httponly" => true,
+                "samesite" => "Lax"
+            ]);
+        } elseif (isset($_COOKIE["remembered_email"])) {
+            setcookie("remembered_email", "", time() - 3600);
+        }
+
         echo json_encode(["success" => true, "redirect" => $isAdmin ? "index.php?page=admin-home" : "index.php"]);
     }
 
@@ -58,7 +74,16 @@ class AuthController
     {
         $input = json_decode(file_get_contents("php://input"), true);
         $model = new User();
-        echo json_encode($model->signup($input));
+        try {
+            echo json_encode($model->signup($input));
+        } catch (mysqli_sql_exception $error) {
+            $this->databaseError();
+        }
+    }
+
+    private function databaseError()
+    {
+        echo json_encode(["success" => false, "message" => "Account storage is unavailable. Please try again later."]);
     }
 
     public function session()
