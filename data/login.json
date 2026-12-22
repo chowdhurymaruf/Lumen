@@ -1,38 +1,34 @@
 [
     {
         "user_id": "2026120419130417964079846408",
-        "email": "touhiduzzamankhanshihab@gmail.com",
-        "password": "shihab1234"
+        "email": "touhiduzzamankhanshihab@gmail.com"
     },
     {
         "user_id": "2026120420593317964143730326",
-        "email": "durlov101@gmail.com",
-        "password": "12345"
+        "email": "durlov101@gmail.com"
     },
     {
         "user_id": "202612042130461796416246778",
-        "email": "sarkar@gmail.com",
-        "password": "1234"
+        "email": "sarkar@gmail.com"
     },
     {
         "user_id": "2026120908081217968000927419",
-        "email": "hedar@gmail.com",
-        "password": "6251"
+        "email": "hedar@gmail.com"
     },
     {
         "user_id": "2026dec0419130417964079846408",
-        "email": "touhiduzzamankhanshihab@gmail.com",
-        "password": "shihab12345"
-    },
-    {
-        "user_id": "2026dec1307235517971430350747",
-        "email": "chowdhurydurlov@gmail.com",
-        "password": "1234"
+        "email": "touhiduzzamankhanshihab@gmail.com"
     },
     {
         "user_id": "2026dec1",
-        "email": "admin@gmail.com",
-        "password": "admin",
-        "role": "Admin"
+        "email": "admin@gmail.com"
+    },
+    {
+        "user_id": "2026dec1307235517971430350747",
+        "email": "chowdhurydurlov@gmail.com"
+    },
+    {
+        "user_id": "2026dec2217511017979582705043",
+        "email": "farhan@gmail.com"
     }
 ]
