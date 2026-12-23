@@ -8,8 +8,8 @@
 
     <title>LUMEN | Login</title>
 
-    <link rel="stylesheet" href="assets/css/login.css">
-    <script src="assets/js/login.js" defer></script>
+    <link rel="stylesheet" href="assets/css/login.css?v=2">
+    <script src="assets/js/login.js?v=2" defer></script>
 </head>
 
 <body>
@@ -53,7 +53,7 @@
                 >
                 <span class="error" id="passwordError"></span>
 
-                <label>
+                <label class="remember-email">
                     <input type="checkbox" id="rememberEmail" name="rememberEmail"
                            <?= $rememberedEmail !== "" ? "checked" : "" ?>>
                     Remember my email
@@ -73,10 +73,6 @@
                     Sign Up
                 </a>
             </p>
-
-            <button type="button" id="adminButton">
-                Login as Admin
-            </button>
 
         </section>
 

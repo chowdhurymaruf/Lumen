@@ -1,55 +1,10 @@
 const loginForm = document.getElementById("loginForm");
 
-const adminButton = document.getElementById("adminButton");
-
-const formTitle = document.getElementById("formTitle");
-
-const formSubtitle = document.getElementById("formSubtitle");
-
-const loginButton = document.getElementById("loginButton");
-
-const signupLink = document.getElementById("signupLink");
-
 const message = document.getElementById("message");
 const email = document.getElementById("email");
 const password = document.getElementById("password");
 
 loginForm.noValidate = true;
-
-let loginMode = "user";
-
-adminButton.addEventListener("click", function () {
-
-    if (loginMode === "user") {
-
-        loginMode = "admin";
-
-        formTitle.innerText = "Admin Login";
-        formSubtitle.innerText = "Access the administration panel";
-
-        loginButton.innerText = "ADMIN LOGIN";
-        adminButton.innerText = "Back to User Login";
-
-        signupLink.style.display = "none";
-
-    } else {
-
-        loginMode = "user";
-
-        formTitle.innerText = "Welcome Back";
-        formSubtitle.innerText =
-            "Login to continue your learning journey.";
-
-        loginButton.innerText = "LOGIN";
-        adminButton.innerText = "Login as Admin";
-
-        signupLink.style.display = "inline";
-
-    }
-
-    message.innerText = "";
-
-});
 
 loginForm.addEventListener("submit", function (event) {
     event.preventDefault();

@@ -55,6 +55,13 @@ body {
     margin: 15px 0 7px;
 }
 
+.login-card .remember-email {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
 .login-card input:not([type="checkbox"]) {
     width: 100%;
     padding: 13px;
@@ -84,14 +91,6 @@ body {
 
 #loginButton:hover {
     background: #105f75;
-}
-
-#adminButton {
-    padding: 10px;
-    border: none;
-    background: transparent;
-    color: #167e9a;
-    cursor: pointer;
 }
 
 @media (max-width: 480px) {
