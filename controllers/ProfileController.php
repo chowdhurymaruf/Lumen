@@ -3,16 +3,22 @@ require_once __DIR__ . "/../models/Profile.php";
 
 class ProfileController
 {
-    private Profile $model;
+    private $model;
+    private $viewer = ["user_id" => "", "legacy_email" => "", "legacy_name" => ""];
 
     public function __construct()
     {
         $this->model = new Profile();
+        foreach ($this->viewer as $key => $value) {
+            if (isset($_SESSION[$key])) {
+                $this->viewer[$key] = $_SESSION[$key];
+            }
+        }
     }
 
     public function index()
     {
-        if (empty($_SESSION["user_id"])) {
+        if (empty($this->viewer["user_id"])) {
             header("Location: index.php?page=login");
             return;
         }
@@ -22,11 +28,15 @@ class ProfileController
 
     public function show()
     {
-        if (empty($_SESSION["user_id"])) {
+        if (empty($this->viewer["user_id"])) {
             header("Location: index.php?page=login");
             return;
         }
-        $person = $this->model->find($_GET["id"] ?? "", $_SESSION["user_id"], $_SESSION["legacy_email"] ?? "");
+        $id = "";
+        if (isset($_GET["id"])) {
+            $id = $_GET["id"];
+        }
+        $person = $this->model->find($id, $this->viewer);
         if ($person === null) {
             http_response_code(500);
             return;
@@ -39,26 +49,33 @@ class ProfileController
         if (!$found) {
             http_response_code(404);
         }
-        $photo = $person["photo"] ?? "";
+        $photo = "";
+        if (isset($person["photo"])) {
+            $photo = $person["photo"];
+        }
         $active = "";
         require __DIR__ . "/../views/user.php";
     }
 
     public function search()
     {
-        $loggedIn = !empty($_SESSION["user_id"]);
+        $loggedIn = !empty($this->viewer["user_id"]);
         if ($loggedIn) {
             $input = json_decode(file_get_contents("php://input"), true);
-            $name = $input["name"] ?? "";
+            $name = "";
+            if (isset($input["name"])) {
+                $name = $input["name"];
+            }
             if (!is_string($name) || trim($name) === "") {
                 return;
             }
             $name = trim($name);
-            if (mb_strlen($name, "UTF-8") < 2 || mb_strlen($name, "UTF-8") > 30) {
+            $length = mb_strlen($name, "UTF-8");
+            if ($length < 2 || $length > 30) {
                 echo "<p>Enter 2 to 30 characters to search.</p>";
                 return;
             }
-            $matches = $this->model->search($name, $_SESSION["user_id"], $_SESSION["legacy_email"] ?? "");
+            $matches = $this->model->search($name, $this->viewer);
             if ($matches === null) {
                 http_response_code(500);
                 return;
@@ -70,33 +87,41 @@ class ProfileController
     private function respond($status, $data)
     {
         http_response_code($status);
-        echo json_encode($data + ["success" => $status === 200]);
+        $data["success"] = ($status === 200);
+        echo json_encode($data);
         exit;
     }
 
     public function profile()
     {
-        if (empty($_SESSION["user_id"])) {
+        if (empty($this->viewer["user_id"])) {
             $this->respond(401, ["message" => "Please log in first."]);
         }
-        $result = $this->model->own($_SESSION["user_id"], $_SESSION["legacy_email"] ?? "", $_SESSION["legacy_name"] ?? "");
+        $result = $this->model->own($this->viewer);
         $this->respond($result["status"], $result["data"]);
     }
 
     public function update()
     {
-        if (empty($_SESSION["user_id"])) {
+        if (empty($this->viewer["user_id"])) {
             $this->respond(401, ["message" => "Please log in first."]);
         }
         $photo = null;
-        $contentType = strtolower(trim(explode(";", $_SERVER["CONTENT_TYPE"] ?? "")[0]));
-        $multipart = $contentType === "multipart/form-data";
-        if ($multipart && ($_SERVER["HTTP_X_LUMEN_PROFILE"] ?? "") === "1") {
+        $contentType = "";
+        if (isset($_SERVER["CONTENT_TYPE"])) {
+            $parts = explode(";", $_SERVER["CONTENT_TYPE"]);
+            $contentType = strtolower(trim($parts[0]));
+        }
+        $multipart = ($contentType === "multipart/form-data");
+        $profileForm = isset($_SERVER["HTTP_X_LUMEN_PROFILE"]) && $_SERVER["HTTP_X_LUMEN_PROFILE"] === "1";
+        if ($multipart && $profileForm) {
             $input = $_POST;
             if (empty($_POST) && empty($_FILES)) {
                 $this->respond(400, ["message" => "Could not read the form. The photo must be 2 MB or smaller."]);
             }
-            $photo = $_FILES["photo"] ?? null;
+            if (isset($_FILES["photo"])) {
+                $photo = $_FILES["photo"];
+            }
         } elseif ($contentType === "application/json") {
             $input = json_decode(file_get_contents("php://input"), true);
         } else {
@@ -106,8 +131,7 @@ class ProfileController
             $this->respond(400, ["message" => "Invalid profile data."]);
         }
 
-        $result = $this->model->update($_SESSION["user_id"], $_SESSION["legacy_email"] ?? "",
-            $_SESSION["legacy_name"] ?? "", $input, $photo, $multipart);
+        $result = $this->model->update($this->viewer, $input, $photo, $multipart);
         $this->respond($result["status"], $result["data"]);
     }
 }

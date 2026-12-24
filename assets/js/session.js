@@ -3,7 +3,11 @@ let accountLoggedIn = false;
 
 function showAccountLink(loggedIn) {
   accountLoggedIn = loggedIn;
-  accountLink.textContent = loggedIn ? "Logout" : "Log in / Sign up";
+  if (loggedIn) {
+    accountLink.textContent = "Logout";
+  } else {
+    accountLink.textContent = "Log in / Sign up";
+  }
   accountLink.hidden = false;
 }
 

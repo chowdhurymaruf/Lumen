@@ -55,7 +55,7 @@
 
                 <label class="remember-email">
                     <input type="checkbox" id="rememberEmail" name="rememberEmail"
-                           <?= $rememberedEmail !== "" ? "checked" : "" ?>>
+                           <?php if ($rememberedEmail !== "") { echo "checked"; } ?>>
                     Remember my email
                 </label>
 

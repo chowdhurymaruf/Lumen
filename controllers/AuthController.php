@@ -6,7 +6,10 @@ class AuthController
 {
     public function loginForm()
     {
-        $rememberedEmail = $_COOKIE["remembered_email"] ?? "";
+        $rememberedEmail = "";
+        if (isset($_COOKIE["remembered_email"])) {
+            $rememberedEmail = $_COOKIE["remembered_email"];
+        }
         if (!filter_var($rememberedEmail, FILTER_VALIDATE_EMAIL)) {
             $rememberedEmail = "";
         }
@@ -22,8 +25,14 @@ class AuthController
     {
         $input = json_decode(file_get_contents("php://input"), true);
         $errors = [];
-        $email = is_string($input["email"] ?? null) ? trim($input["email"]) : "";
-        $password = is_string($input["password"] ?? null) ? $input["password"] : "";
+        $email = "";
+        if (isset($input["email"]) && is_string($input["email"])) {
+            $email = trim($input["email"]);
+        }
+        $password = "";
+        if (isset($input["password"]) && is_string($input["password"])) {
+            $password = $input["password"];
+        }
 
         if ($email === "") {
             $errors["email"] = "Email is required.";
@@ -52,11 +61,11 @@ class AuthController
 
         session_regenerate_id(true);
         $_SESSION = [];
-        $_SESSION["user_id"] = $user["user_id"] ?? "";
+        $_SESSION["user_id"] = $user["user_id"];
         $admin = new Admin();
         $isAdmin = $admin->isAdmin($_SESSION["user_id"]);
 
-        if (($input["rememberEmail"] ?? false) === true) {
+        if (isset($input["rememberEmail"]) && $input["rememberEmail"] === true) {
             setcookie("remembered_email", $email, [
                 "expires" => time() + 30 * 24 * 60 * 60,
                 "secure" => !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off",
@@ -67,7 +76,12 @@ class AuthController
             setcookie("remembered_email", "", time() - 3600);
         }
 
-        echo json_encode(["success" => true, "redirect" => $isAdmin ? "index.php?page=admin-home" : "index.php"]);
+        if ($isAdmin) {
+            $redirect = "index.php?page=admin-home";
+        } else {
+            $redirect = "index.php";
+        }
+        echo json_encode(["success" => true, "redirect" => $redirect]);
     }
 
     public function signup()
@@ -93,7 +107,7 @@ class AuthController
 
     public function logout()
     {
-        if (($_SERVER["CONTENT_TYPE"] ?? "") !== "application/json") {
+        if (!isset($_SERVER["CONTENT_TYPE"]) || $_SERVER["CONTENT_TYPE"] !== "application/json") {
             http_response_code(400);
             echo json_encode(["message" => "Invalid session request."]);
             return;

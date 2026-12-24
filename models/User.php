@@ -28,10 +28,22 @@ class User
     public function signup($input)
     {
         $errors = [];
-        $name = is_string($input["name"] ?? null) ? trim($input["name"]) : "";
-        $email = is_string($input["email"] ?? null) ? trim($input["email"]) : "";
-        $password = is_string($input["password"] ?? null) ? $input["password"] : "";
-        $confirm = is_string($input["confirmPassword"] ?? null) ? $input["confirmPassword"] : "";
+        $name = "";
+        if (isset($input["name"]) && is_string($input["name"])) {
+            $name = trim($input["name"]);
+        }
+        $email = "";
+        if (isset($input["email"]) && is_string($input["email"])) {
+            $email = trim($input["email"]);
+        }
+        $password = "";
+        if (isset($input["password"]) && is_string($input["password"])) {
+            $password = $input["password"];
+        }
+        $confirm = "";
+        if (isset($input["confirmPassword"]) && is_string($input["confirmPassword"])) {
+            $confirm = $input["confirmPassword"];
+        }
 
         if ($name === "") {
             $errors["name"] = "Name is required.";
@@ -64,13 +76,18 @@ class User
             $errors["confirmPassword"] = "Passwords do not match.";
         }
 
-        if (!in_array($input["role"] ?? "", ["Student", "Teacher"], true)) {
+        if (!isset($input["role"]) || ($input["role"] !== "Student" && $input["role"] !== "Teacher")) {
             $errors["role"] = "Select Student or Teacher.";
         }
         if (!empty($errors)) {
             return ["success" => false, "errors" => $errors];
         }
 
+        return $this->saveAccount($name, $email, $password, $input["role"]);
+    }
+
+    private function saveAccount($name, $email, $password, $role)
+    {
         $db = accountDatabase();
         $profileModel = new Profile();
         $file = $profileModel->openProfiles(LOCK_EX);
@@ -83,9 +100,10 @@ class User
             return ["success" => false, "message" => "Could not read profiles."];
         }
 
-        $userId = strtolower(date("YMdHis")) . str_replace(".", "", (string) microtime(true));
+        $date = strtolower(date("YMdHis"));
+        $timestamp = str_replace(".", "", (string) microtime(true));
+        $userId = $date . $timestamp;
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $role = $input["role"];
         $stmt = $db->prepare("INSERT INTO users (user_id, name, email, password, role) VALUES (?, ?, ?, ?, ?)");
         $stmt->bind_param("sssss", $userId, $name, $email, $hash, $role);
         try {

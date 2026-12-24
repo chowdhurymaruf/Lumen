@@ -6,6 +6,21 @@ const password = document.getElementById("password");
 
 loginForm.noValidate = true;
 
+function showLoginErrors(emailError, passwordError) {
+    document.getElementById("emailError").textContent = emailError;
+    document.getElementById("passwordError").textContent = passwordError;
+    email.setAttribute("aria-invalid", emailError !== "");
+    password.setAttribute("aria-invalid", passwordError !== "");
+    if (emailError) {
+        email.focus();
+    } else if (passwordError) {
+        password.focus();
+    } else {
+        return false;
+    }
+    return true;
+}
+
 loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
     message.innerText = "";
@@ -18,14 +33,11 @@ loginForm.addEventListener("submit", function (event) {
         emailError = "Invalid email address.";
     }
 
-    const passwordError = password.value.trim() ? "" : "Password is required.";
-    document.getElementById("emailError").textContent = emailError;
-    document.getElementById("passwordError").textContent = passwordError;
-    email.setAttribute("aria-invalid", String(Boolean(emailError)));
-    password.setAttribute("aria-invalid", String(Boolean(passwordError)));
-
-    if (emailError || passwordError) {
-        (emailError ? email : password).focus();
+    let passwordError = "";
+    if (!password.value.trim()) {
+        passwordError = "Password is required.";
+    }
+    if (showLoginErrors(emailError, passwordError)) {
         return;
     }
 
@@ -43,11 +55,7 @@ loginForm.addEventListener("submit", function (event) {
         if (result.success) {
             window.location.href = result.redirect;
         } else if (result.errors) {
-            document.getElementById("emailError").textContent = result.errors.email || "";
-            document.getElementById("passwordError").textContent = result.errors.password || "";
-            email.setAttribute("aria-invalid", String(Boolean(result.errors.email)));
-            password.setAttribute("aria-invalid", String(Boolean(result.errors.password)));
-            (result.errors.email ? email : password).focus(); 
+            showLoginErrors(result.errors.email || "", result.errors.password || "");
         } else {
             message.innerText = result.message;
         }

@@ -17,17 +17,27 @@ class Profile
     public function readProfiles($file): ?array
     {
         $profiles = json_decode(stream_get_contents($file), true);
-        return is_array($profiles) ? $profiles : null;
+        if (!is_array($profiles)) {
+            return null;
+        }
+        return $profiles;
     }
 
     public function writeProfiles($file, array $profiles): bool
     {
         $json = json_encode($profiles, JSON_PRETTY_PRINT);
-        return $json !== false
-            && rewind($file)
-            && fwrite($file, $json) === strlen($json)
-            && ftruncate($file, strlen($json))
-            && fflush($file);
+        if ($json === false || !rewind($file)) {
+            return false;
+        }
+        $length = strlen($json);
+        if (fwrite($file, $json) !== $length) {
+            return false;
+        }
+        // Remove any leftover text when the new JSON is shorter.
+        if (!ftruncate($file, $length)) {
+            return false;
+        }
+        return fflush($file);
     }
 
     public function create($id, $name)
@@ -37,28 +47,34 @@ class Profile
 
     private function avatar($person)
     {
-        $path = $person["avatar"] ?? "";
+        $path = "";
+        if (isset($person["avatar"])) {
+            $path = $person["avatar"];
+        }
         if ($path !== "" && is_file(__DIR__ . "/../assets/" . $path)) {
             return "assets/" . $path;
         }
         return "assets/icons/profile.png";
     }
 
-    public function search($name, $viewer, $legacyEmail)
+    public function search($name, $viewer)
     {
-        return $this->members(null, $name, $viewer, $legacyEmail);
+        return $this->members(null, $name, $viewer);
     }
 
-    public function find($id, $viewer, $legacyEmail)
+    public function find($id, $viewer)
     {
-        $matches = $this->members($id, null, $viewer, $legacyEmail);
+        $matches = $this->members($id, null, $viewer);
         if ($matches === null) {
             return null;
         }
-        return $matches[0] ?? [];
+        if (isset($matches[0])) {
+            return $matches[0];
+        }
+        return [];
     }
 
-    private function members($id, $name, $viewer, $legacyEmail)
+    private function members($id, $name, $viewer)
     {
         $file = $this->openProfiles(LOCK_SH);
         if (!$file) {
@@ -72,13 +88,13 @@ class Profile
 
         $matches = [];
         foreach ($profiles as $index => $person) {
-            $memberId = $person["user_id"] ?? "";
-            $own = $memberId === $viewer;
+            $memberId = "";
+            if (isset($person["user_id"])) {
+                $memberId = $person["user_id"];
+            }
+            $own = $this->isOwner($person, $viewer);
             // Keep legacy email addresses out of public URLs.
             if ($memberId === "" || stripos($memberId, "legacy:") === 0) {
-                if ($memberId === "" && $legacyEmail !== "") {
-                    $own = $legacyEmail === ($person["email"] ?? "");
-                }
                 $memberId = "member-" . $index;
             }
             if ($name !== null && stripos($person["name"], $name) === false) {
@@ -95,50 +111,96 @@ class Profile
         return $matches;
     }
 
-    public function own($userId, $legacyEmail, $legacyName)
+    private function isOwner($profile, $viewer)
     {
-        return $this->account($userId, $legacyEmail, $legacyName, false, [], null, "");
+        if (isset($profile["user_id"]) && $profile["user_id"] !== "") {
+            return $profile["user_id"] === $viewer["user_id"];
+        }
+        // Older profiles may only have an email.
+        return $viewer["legacy_email"] !== "" && isset($profile["email"])
+            && $profile["email"] === $viewer["legacy_email"];
     }
 
-    public function update($userId, $legacyEmail, $legacyName, $input, $photo, $multipart)
+    private function error($status, $message)
+    {
+        return ["status" => $status, "data" => ["message" => $message]];
+    }
+
+    private function displayProfile($profile)
+    {
+        $profile["avatar"] = $this->avatar($profile);
+        $fields = ["user_id", "name", "avatar", "rating", "job_title", "department",
+            "organization", "location", "email", "phone", "working_on", "skills"];
+        $data = [];
+        foreach ($fields as $field) {
+            if (array_key_exists($field, $profile)) {
+                $data[$field] = $profile[$field];
+            }
+        }
+        return ["status" => 200, "data" => ["profile" => $data]];
+    }
+
+    public function own($viewer)
+    {
+        return $this->account($viewer);
+    }
+
+    private function readLines($text)
+    {
+        $items = [];
+        foreach (explode("\n", $text) as $line) {
+            $line = trim($line);
+            if ($line !== "") {
+                $items[] = $line;
+            }
+        }
+        return $items;
+    }
+
+    public function update($viewer, $input, $photo, $multipart)
     {
         $updates = [];
-        $photoExtension = "";
         $limits = ["name" => 120, "job_title" => 120, "department" => 120,
             "organization" => 120, "location" => 120, "email" => 254, "phone" => 40];
         foreach ($limits as $key => $limit) {
-            $value = $input[$key] ?? "";
+            $value = "";
+            if (isset($input[$key])) {
+                $value = $input[$key];
+            }
             if (!is_string($value) || mb_strlen(trim($value), "UTF-8") > $limit) {
-                return ["status" => 422, "data" => ["message" => "Check the length and format of your profile details."]];
+                return $this->error(422, "Check the length and format of your profile details.");
             }
             $updates[$key] = trim($value);
         }
         if ($updates["name"] === "") {
-            return ["status" => 422, "data" => ["message" => "Enter your name."]];
+            return $this->error(422, "Enter your name.");
         }
         if (!preg_match("/^[\p{L}\p{M}' .-]+$/u", $updates["name"])) {
-            return ["status" => 422, "data" => ["message" => "Use only letters, spaces, periods, hyphens and apostrophes in your name."]];
+            return $this->error(422, "Use only letters, spaces, periods, hyphens and apostrophes in your name.");
         }
         if ($updates["email"] !== "" && !filter_var($updates["email"], FILTER_VALIDATE_EMAIL)) {
-            return ["status" => 422, "data" => ["message" => "Enter a valid contact email."]];
+            return $this->error(422, "Enter a valid contact email.");
         }
         if ($updates["phone"] !== ""
             && (!preg_match('/^\+?[\d(). -]+$/', $updates["phone"]) || !preg_match('/\d/', $updates["phone"]))) {
-            return ["status" => 422, "data" => ["message" => "Enter a valid phone number."]];
+            return $this->error(422, "Enter a valid phone number.");
         }
 
         foreach (["working_on", "skills"] as $key) {
-            $items = $input[$key] ?? ($multipart ? "" : []);
+            $items = [];
+            if (isset($input[$key])) {
+                $items = $input[$key];
+            }
             if ($multipart && is_string($items)) {
-                $items = array_values(array_filter(array_map("trim", explode("\n", $items)), "strlen"));
+                $items = $this->readLines($items);
             }
             if (!is_array($items) || count($items) > 30) {
-                return ["status" => 422, "data" => ["message" => "Enter up to 30 projects and 30 skills."]];
+                return $this->error(422, "Enter up to 30 projects and 30 skills.");
             }
             $updates[$key] = [];
             foreach ($items as $item) {
                 if (!is_string($item) || mb_strlen(trim($item), "UTF-8") > 120) {
-                    return ["status" => 422, "data" => ["message" => "Keep each project or skill within 120 characters."]];
+                    return $this->error(422, "Keep each project or skill within 120 characters.");
                 }
                 if (trim($item) !== "") {
                     $updates[$key][] = trim($item);
@@ -146,86 +208,104 @@ class Profile
             }
         }
 
-        if ($photo !== null && $photo["error"] !== UPLOAD_ERR_NO_FILE) {
-            if ($photo["error"] !== UPLOAD_ERR_OK || $photo["size"] < 1 || $photo["size"] > 2 * 1024 * 1024) {
-                return ["status" => 422, "data" => ["message" => "Choose a JPG or PNG photo up to 2 MB."]];
-            }
-            $image = @getimagesize($photo["tmp_name"]);
-            $imageType = $image["mime"] ?? "";
-            if ($imageType === "image/jpeg") {
-                $photoExtension = "jpg";
-            } elseif ($imageType === "image/png") {
-                $photoExtension = "png";
-            } else {
-                return ["status" => 422, "data" => ["message" => "This file could not be read as a JPEG or PNG. Open it in an image editor and export it as JPG or PNG, then try again."]];
-            }
-        }
-        return $this->account($userId, $legacyEmail, $legacyName, true, $updates, $photo, $photoExtension);
+        return $this->updateWithPhoto($viewer, $updates, $photo);
     }
 
-    private function account($userId, $legacyEmail, $legacyName, $editing, $updates, $photo, $photoExtension)
+    private function updateWithPhoto($viewer, $updates, $photo)
     {
-        $file = $this->openProfiles($editing ? LOCK_EX : LOCK_SH);
-        if ($file === false) {
-            return ["status" => 500, "data" => ["message" => "Could not open profile storage."]];
+        if ($photo === null || $photo["error"] === UPLOAD_ERR_NO_FILE) {
+            return $this->account($viewer, $updates);
+        }
+        if ($photo["error"] !== UPLOAD_ERR_OK || $photo["size"] < 1 || $photo["size"] > 2 * 1024 * 1024) {
+            return $this->error(422, "Choose a JPG or PNG photo up to 2 MB.");
+        }
+        $image = @getimagesize($photo["tmp_name"]);
+        $imageType = "";
+        if (isset($image["mime"])) {
+            $imageType = $image["mime"];
+        }
+        if ($imageType === "image/jpeg") {
+            $photo["extension"] = "jpg";
+        } elseif ($imageType === "image/png") {
+            $photo["extension"] = "png";
+        } else {
+            return $this->error(422, "This file could not be read as a JPEG or PNG. Open it in an image editor and export it as JPG or PNG, then try again.");
+        }
+        return $this->account($viewer, $updates, $photo);
+    }
+
+    private function account($viewer, $updates = null, $photo = null)
+    {
+        if ($updates === null) {
+            $file = $this->openProfiles(LOCK_SH);
+        } else {
+            $file = $this->openProfiles(LOCK_EX);
+        }
+        if (!$file) {
+            return $this->error(500, "Could not open profile storage.");
         }
         $profiles = $this->readProfiles($file);
         if ($profiles === null) {
             fclose($file);
-            return ["status" => 500, "data" => ["message" => "Could not read profile storage."]];
+            return $this->error(500, "Could not read profile storage.");
         }
 
-        $profileIndex = null;
-        foreach ($profiles as $index => $profile) {
-            if (($profile["user_id"] ?? "") === $userId
-                || ($legacyEmail !== "" && empty($profile["user_id"]) && ($profile["email"] ?? "") === $legacyEmail)) {
-                $profileIndex = $index;
+        $index = null;
+        foreach ($profiles as $key => $person) {
+            if ($this->isOwner($person, $viewer)) {
+                $index = $key;
                 break;
             }
         }
-        if ($profileIndex !== null || $legacyEmail !== "") {
-            $profile = $profileIndex === null ? ["name" => $legacyName] : $profiles[$profileIndex];
-            $profile["user_id"] = $userId;
-            if ($editing) {
-                $oldAvatar = $profile["avatar"] ?? "";
-                $newAvatar = "";
-                if ($photoExtension !== "") {
-                    $directory = __DIR__ . "/../assets/avatars/uploads";
-                    if (!is_dir($directory) && !@mkdir($directory) && !is_dir($directory)) {
-                        return ["status" => 500, "data" => ["message" => "Could not open photo storage."]];
-                    }
-                    $filename = uniqid("profile-") . "." . $photoExtension;
-                    $newAvatar = "avatars/uploads/" . $filename;
-                    if (!move_uploaded_file($photo["tmp_name"], $directory . "/" . $filename)) {
-                        return ["status" => 500, "data" => ["message" => "Could not save the profile photo."]];
-                    }
-                    $updates["avatar"] = $newAvatar;
-                }
-                $profile = array_replace($profile, $updates);
-                if ($profileIndex === null) {
-                    $profiles[] = $profile;
-                } else {
-                    $profiles[$profileIndex] = $profile;
-                }
-                if (!$this->writeProfiles($file, $profiles)) {
-                    if ($newAvatar !== "") {
-                        @unlink(__DIR__ . "/../assets/" . $newAvatar);
-                    }
-                    fclose($file);
-                    return ["status" => 500, "data" => ["message" => "Could not save your profile."]];
-                }
-                if ($newAvatar !== "" && preg_match('#^avatars/uploads/profile-[a-f0-9]+\.(jpg|png)$#', $oldAvatar)) {
-                    @unlink(__DIR__ . "/../assets/" . $oldAvatar);
-                }
+        if ($index === null) {
+            if ($viewer["legacy_email"] === "") {
+                fclose($file);
+                return $this->error(404, "Profile not found.");
             }
+            $profiles[] = ["name" => $viewer["legacy_name"]];
+            $index = array_key_last($profiles);
+        }
+        $profiles[$index]["user_id"] = $viewer["user_id"];
+        if ($updates === null) {
             fclose($file);
-            $profile["avatar"] = $this->avatar($profile);
-            $displayFields = ["user_id", "name", "avatar", "rating", "job_title", "department",
-                "organization", "location", "email", "phone", "working_on", "skills"];
-            return ["status" => 200, "data" => ["profile" => array_intersect_key($profile, array_flip($displayFields))]];
+            return $this->displayProfile($profiles[$index]);
         }
 
+        $result = $this->saveProfile($file, $profiles, $index, $updates, $photo);
         fclose($file);
-        return ["status" => 404, "data" => ["message" => "Profile not found."]];
+        return $result;
+    }
+
+    private function saveProfile($file, $profiles, $index, $updates, $photo)
+    {
+        $oldAvatar = "";
+        if (isset($profiles[$index]["avatar"])) {
+            $oldAvatar = $profiles[$index]["avatar"];
+        }
+        if ($photo !== null) {
+            $directory = __DIR__ . "/../assets/avatars/uploads";
+            if (!is_dir($directory) && !@mkdir($directory) && !is_dir($directory)) {
+                return $this->error(500, "Could not open photo storage.");
+            }
+            $filename = uniqid("profile-") . "." . $photo["extension"];
+            if (!move_uploaded_file($photo["tmp_name"], $directory . "/" . $filename)) {
+                return $this->error(500, "Could not save the profile photo.");
+            }
+            $updates["avatar"] = "avatars/uploads/" . $filename;
+        }
+        foreach ($updates as $field => $value) {
+            $profiles[$index][$field] = $value;
+        }
+        if (!$this->writeProfiles($file, $profiles)) {
+            if ($photo !== null) {
+                @unlink($directory . "/" . $filename);
+            }
+            return $this->error(500, "Could not save your profile.");
+        }
+        // Only remove a previous upload after the new profile is saved.
+        if ($photo !== null && preg_match('#^avatars/uploads/profile-[a-f0-9]+\.(jpg|png)$#', $oldAvatar)) {
+            @unlink(__DIR__ . "/../assets/" . $oldAvatar);
+        }
+        return $this->displayProfile($profiles[$index]);
     }
 }

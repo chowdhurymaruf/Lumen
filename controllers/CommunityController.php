@@ -24,7 +24,11 @@ class CommunityController
     public function community()
     {
         $model = new Community();
-        $community = $model->find($_GET["id"] ?? "");
+        $id = "";
+        if (isset($_GET["id"])) {
+            $id = $_GET["id"];
+        }
+        $community = $model->find($id);
         if (!$community) {
             http_response_code(404);
             echo json_encode(["message" => "Community not found."]);

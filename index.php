@@ -13,7 +13,11 @@ if (isset($_GET["action"])) {
         header("Content-Type: application/json");
     }
     $postActions = ["login", "signup", "logout", "updateProfile", "search"];
-    $expected = in_array($action, $postActions, true) ? "POST" : "GET";
+    if (in_array($action, $postActions, true)) {
+        $expected = "POST";
+    } else {
+        $expected = "GET";
+    }
     if ($method !== $expected) {
         header("Allow: " . $expected);
         http_response_code(405);
@@ -66,7 +70,10 @@ if ($method !== "GET" && $method !== "HEAD") {
     exit;
 }
 
-$page = $_GET["page"] ?? "home";
+$page = "home";
+if (isset($_GET["page"])) {
+    $page = $_GET["page"];
+}
 if ($page === "home") {
     $controller = new HomeController();
     $controller->index();

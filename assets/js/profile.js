@@ -15,12 +15,16 @@ for (const field of profileFields) {
   error.id = "profile-error-" + field.name;
   error.className = "profile-field-error";
   const hint = field.getAttribute("aria-describedby");
-  field.setAttribute("aria-describedby", hint ? hint + " " + error.id : error.id);
+  if (hint) {
+    field.setAttribute("aria-describedby", hint + " " + error.id);
+  } else {
+    field.setAttribute("aria-describedby", error.id);
+  }
   field.parentElement.append(error);
 }
 
 function showFieldError(field, message) {
-  field.setAttribute("aria-invalid", message ? "true" : "false");
+  field.setAttribute("aria-invalid", message !== "");
   document.getElementById("profile-error-" + field.name).textContent = message;
 }
 
@@ -31,16 +35,23 @@ function validateProfileField(field) {
     if (!/\.(jpe?g|png)$/i.test(photo.name)) {
       return "Choose a JPG or PNG image.";
     }
-    return photo.size > 0 && photo.size <= 2 * 1024 * 1024
-      ? ""
-      : "Choose an image no larger than 2 MB.";
+    if (photo.size < 1 || photo.size > 2 * 1024 * 1024) {
+      return "Choose an image no larger than 2 MB.";
+    }
+    return "";
   }
 
   const value = field.value.trim();
-  if (!value) return field.required ? "Enter your name." : "";
+  if (!value) {
+    if (field.required) return "Enter your name.";
+    return "";
+  }
 
   if (listFields.includes(field.name)) {
-    const items = value.split("\n").map(item => item.trim()).filter(Boolean);
+    const items = [];
+    for (const line of value.split("\n")) {
+      if (line.trim()) items.push(line.trim());
+    }
     if (items.length > 30) return "Enter up to 30 items.";
     for (const item of items) {
       if (item.length > 120) return "Keep each item within 120 characters.";
@@ -83,9 +94,12 @@ function renderProfile(user) {
   profile = user;
   document.getElementById("avatar").src = user.avatar || "assets/icons/profile.png";
   document.getElementById("name").textContent = user.name;
-  document.getElementById("rating").textContent = user.rating == null
-    ? "No rating yet"
-    : `Rating: ${user.rating} ★ /5`;
+  const rating = document.getElementById("rating");
+  if (user.rating == null) {
+    rating.textContent = "No rating yet";
+  } else {
+    rating.textContent = "Rating: " + user.rating + " ★ /5";
+  }
 
   const fields = {
     job: "job_title",
@@ -95,9 +109,13 @@ function renderProfile(user) {
     email: "email",
     phone: "phone"
   };
-  for (const [id, field] of Object.entries(fields)) {
+  for (const id in fields) {
+    const field = fields[id];
     const element = document.getElementById(id);
-    element.textContent = user[field] ?? "";
+    element.textContent = "";
+    if (user[field] != null) {
+      element.textContent = user[field];
+    }
     element.parentElement.classList.toggle("profile-empty-row", !user[field]);
   }
 
@@ -108,7 +126,11 @@ function renderProfile(user) {
 }
 
 async function requestProfile(options) {
-  const response = await fetch(options ? "index.php?action=updateProfile" : "index.php?action=profile", options);
+  let url = "index.php?action=profile";
+  if (options) {
+    url = "index.php?action=updateProfile";
+  }
+  const response = await fetch(url, options);
   if (response.status === 401) {
     window.location.replace("index.php?page=login");
     return null;
@@ -126,9 +148,12 @@ function openProfileEditor() {
     showFieldError(field, "");
     if (field.type === "file") continue;
     const value = profile[field.name];
-    field.value = listFields.includes(field.name)
-      ? (Array.isArray(value) ? value.join("\n") : "")
-      : (value ?? "");
+    field.value = "";
+    if (listFields.includes(field.name)) {
+      if (Array.isArray(value)) field.value = value.join("\n");
+    } else if (value != null) {
+      field.value = value;
+    }
   }
   formError.textContent = "";
   status.textContent = "";
@@ -177,24 +202,31 @@ form.addEventListener("submit", async event => {
     dialog.close();
     status.textContent = "Profile saved.";
   } catch (error) {
-    formError.textContent = error instanceof SyntaxError
-      ? "Could not save your profile. Please try again."
-      : error.message;
+    if (error instanceof SyntaxError) {
+      formError.textContent = "Could not save your profile. Please try again.";
+    } else {
+      formError.textContent = error.message;
+    }
   } finally {
     saveButton.disabled = false;
     cancelButton.disabled = false;
   }
 });
 
-requestProfile()
-  .then(user => {
+async function loadProfile() {
+  try {
+    const user = await requestProfile();
     if (user) renderProfile(user);
-  })
-  .catch(error => {
-    status.textContent = error instanceof SyntaxError
-      ? "Could not load your profile. Please try again."
-      : error.message;
-  });
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      status.textContent = "Could not load your profile. Please try again.";
+    } else {
+      status.textContent = error.message;
+    }
+  }
+}
+
+loadProfile();
 
 window.addEventListener("pageshow", event => {
   if (event.persisted) window.location.reload();

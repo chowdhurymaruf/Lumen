@@ -23,7 +23,10 @@ function readAccounts($file)
 $accounts = [];
 foreach (["userSignup", "adminSignUp"] as $file) {
     foreach (readAccounts($file) as $row) {
-        $id = $row["user_id"] ?? "";
+        $id = "";
+        if (isset($row["user_id"])) {
+            $id = $row["user_id"];
+        }
         if ($id === "" || isset($accounts[$id]) || !isset($row["name"], $row["email"], $row["role"], $row["password"])) {
             stopImport("Missing original registration data or duplicate ID. No import performed.");
         }
@@ -38,7 +41,10 @@ if (!$accounts || count($logins) !== count($accounts)) {
 }
 $seen = [];
 foreach ($logins as $login) {
-    $id = $login["user_id"] ?? "";
+    $id = "";
+    if (isset($login["user_id"])) {
+        $id = $login["user_id"];
+    }
     if (!isset($accounts[$id]) || isset($seen[$id]) || !isset($login["password"])
         || $accounts[$id]["email"] !== $login["email"] || $accounts[$id]["password"] !== $login["password"]
         || strlen($login["password"]) > 72 || strpos($login["password"], "\0") !== false) {
@@ -55,7 +61,10 @@ try {
     foreach ($accounts as $row) {
         $id = $row["user_id"];
         $email = strtolower($row["email"]);
-        $slot = $emailCounts[$email] ?? 0;
+        $slot = 0;
+        if (isset($emailCounts[$email])) {
+            $slot = $emailCounts[$email];
+        }
         $emailCounts[$email] = $slot + 1;
         $find->bind_param("s", $id);
         $find->execute();

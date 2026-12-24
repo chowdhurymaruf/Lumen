@@ -7,43 +7,56 @@ const message = document.getElementById("message");
 
 registrationForm.noValidate = true;
 
+function showErrors(errors) {
+    const fields = [nameInput, email, password, confirmPassword];
+    let firstInvalid = null;
+    for (const field of fields) {
+        const error = errors[field.id] || "";
+        document.getElementById(field.id + "Error").textContent = error;
+        field.setAttribute("aria-invalid", error !== "");
+        if (error && !firstInvalid) {
+            firstInvalid = field;
+        }
+    }
+    message.textContent = errors.role || "";
+    if (firstInvalid) {
+        firstInvalid.focus();
+        return true;
+    }
+    return Boolean(errors.role);
+}
+
 registrationForm.addEventListener("submit", function (event) {
     event.preventDefault();
     message.textContent = "";
 
     const emailValue = email.value.trim();
-    let emailError = "";
+    const errors = {};
+    if (!nameInput.value.trim()) {
+        errors.name = "Name is required.";
+    }
     if (!emailValue) {
-        emailError = "Email is required.";
+        errors.email = "Email is required.";
     } else if (email.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
-        emailError = "Invalid email address.";
+        errors.email = "Invalid email address.";
     }
 
-    let confirmPasswordError = "";
+    if (!password.value.trim()) {
+        errors.password = "Password is required.";
+    }
     if (!confirmPassword.value.trim()) {
-        confirmPasswordError = "Confirm your password.";
+        errors.confirmPassword = "Confirm your password.";
     } else if (password.value !== confirmPassword.value) {
-        confirmPasswordError = "Passwords do not match.";
+        errors.confirmPassword = "Passwords do not match.";
     }
 
-    const fieldErrors = [
-        [nameInput, nameInput.value.trim() ? "" : "Name is required."],
-        [email, emailError],
-        [password, password.value.trim() ? "" : "Password is required."],
-        [confirmPassword, confirmPasswordError]
-    ];
-
-    for (const [field, error] of fieldErrors) {
-        document.getElementById(field.id + "Error").textContent = error;
-        field.setAttribute("aria-invalid", String(Boolean(error)));
+    const role = document.querySelector('input[name="role"]:checked');
+    if (!role) {
+        errors.role = "Select Student or Teacher.";
     }
-
-    const firstInvalidField = fieldErrors.find(([, error]) => error);
-    if (firstInvalidField) {
-        firstInvalidField[0].focus();
+    if (showErrors(errors)) {
         return;
     }
-    const role = document.querySelector('input[name="role"]:checked').value;
 
     fetch("index.php?action=signup", {
         method: "POST",
@@ -53,7 +66,7 @@ registrationForm.addEventListener("submit", function (event) {
             email: emailValue,
             password: password.value,
             confirmPassword: confirmPassword.value,
-            role: role
+            role: role.value
         })
     })
     .then(res => res.json())
@@ -62,15 +75,7 @@ registrationForm.addEventListener("submit", function (event) {
             alert("Registration Successful! Welcome to Lumen!");
             window.location.href = "index.php?page=login";
         } else if (result.errors) {
-            for (const [field] of fieldErrors) {
-                if (result.errors[field.id]) {
-                    document.getElementById(field.id + "Error").textContent = result.errors[field.id];
-                    field.setAttribute("aria-invalid", "true");
-                }
-            }
-            message.textContent = result.errors.role || "";
-            const invalid = fieldErrors.find(([field]) => result.errors[field.id]);
-            if (invalid) invalid[0].focus();
+            showErrors(result.errors);
         } else {
             message.textContent = result.message;
         }

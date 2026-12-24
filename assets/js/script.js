@@ -3,8 +3,11 @@ const feed = document.getElementById("feed");
 fetch("index.php?action=getPosts")
   .then(res => res.json())
   .then(posts => {
-    posts.forEach(function (p) {
-      const tags = p.tags.map(t => `<a class="tag" href="index.php?page=under-construction">${t}</a>`).join("");
+    for (const p of posts) {
+      let tags = "";
+      for (const tag of p.tags) {
+        tags += `<a class="tag" href="index.php?page=under-construction">${tag}</a>`;
+      }
 
       feed.innerHTML += `
         <article class="post">
@@ -26,7 +29,7 @@ fetch("index.php?action=getPosts")
             </div>
           </div>
         </article>`;
-    });
+    }
   });
 
 // like / unlike
@@ -43,7 +46,11 @@ feed.addEventListener("click", function (e) {
 
   if (like) {
     const liked = likeBtn.classList.toggle("active");
-    likeCount.textContent = Number(likeCount.textContent) + (liked ? 1 : -1);
+    if (liked) {
+      likeCount.textContent = Number(likeCount.textContent) + 1;
+    } else {
+      likeCount.textContent = Number(likeCount.textContent) - 1;
+    }
 
     if (unlikeBtn.classList.contains("active")) {
       unlikeBtn.classList.remove("active");
@@ -53,7 +60,11 @@ feed.addEventListener("click", function (e) {
 
   if (unlike) {
     const unliked = unlikeBtn.classList.toggle("active");
-    unlikeCount.textContent = Number(unlikeCount.textContent) + (unliked ? 1 : -1);
+    if (unliked) {
+      unlikeCount.textContent = Number(unlikeCount.textContent) + 1;
+    } else {
+      unlikeCount.textContent = Number(unlikeCount.textContent) - 1;
+    }
 
     if (likeBtn.classList.contains("active")) {
       likeBtn.classList.remove("active");

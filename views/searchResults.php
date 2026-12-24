@@ -4,12 +4,20 @@
     <p>No people found.</p>
 <?php } else {
     foreach ($matches as $person) {
-        $link = $person["own"] ? "index.php?page=profile" : "index.php?page=user&id=" . $person["memberId"];
+        if ($person["own"]) {
+            $link = "index.php?page=profile";
+        } else {
+            $link = "index.php?page=user&id=" . $person["memberId"];
+        }
+        $organization = "";
+        if (isset($person["organization"])) {
+            $organization = $person["organization"];
+        }
 ?>
     <a href="<?= htmlspecialchars($link) ?>">
         <img src="<?= htmlspecialchars($person["photo"]) ?>" alt="">
         <span><strong><?= htmlspecialchars($person["name"]) ?></strong>
-        <small><?= htmlspecialchars($person["organization"] ?? "") ?></small></span>
+        <small><?= htmlspecialchars($organization) ?></small></span>
     </a>
 <?php }
 } ?>

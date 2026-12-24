@@ -6,7 +6,7 @@ class AdminController
     public function page($page)
     {
         $admin = new Admin();
-        if (!$admin->isAdmin($_SESSION["user_id"] ?? "")) {
+        if (empty($_SESSION["user_id"]) || !$admin->isAdmin($_SESSION["user_id"])) {
             header("Location: index.php?page=login");
             return;
         }
@@ -22,9 +22,16 @@ class AdminController
     public function profile()
     {
         $admin = new Admin();
-        $profile = $admin->find($_SESSION["user_id"] ?? "");
+        $profile = null;
+        if (isset($_SESSION["user_id"])) {
+            $profile = $admin->find($_SESSION["user_id"]);
+        }
         if (!$profile) {
-            http_response_code(empty($_SESSION["user_id"]) ? 401 : 403);
+            if (empty($_SESSION["user_id"])) {
+                http_response_code(401);
+            } else {
+                http_response_code(403);
+            }
             echo json_encode(["success" => false, "message" => "Admin login required."]);
             return;
         }
