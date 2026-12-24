@@ -66,14 +66,9 @@ class AuthController
         $isAdmin = $admin->isAdmin($_SESSION["user_id"]);
 
         if (isset($input["rememberEmail"]) && $input["rememberEmail"] === true) {
-            setcookie("remembered_email", $email, [
-                "expires" => time() + 30 * 24 * 60 * 60,
-                "secure" => !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off",
-                "httponly" => true,
-                "samesite" => "Lax"
-            ]);
+            setcookie("remembered_email", $email, time() + (86400 * 30), "/");
         } elseif (isset($_COOKIE["remembered_email"])) {
-            setcookie("remembered_email", "", time() - 3600);
+            setcookie("remembered_email", "", time() - 3600, "/");
         }
 
         if ($isAdmin) {
