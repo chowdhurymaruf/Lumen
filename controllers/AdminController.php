@@ -12,9 +12,7 @@ class AdminController
             return;
         }
 
-        // Set cookie for 30 days
-        $now = time();
-        setcookie("admin_last_visit", (string) $now, $now + 30 * 86400);
+        setcookie("admin_last_visit", "adminlogin", time() + 30 * 86400);
 
         if ($page === "admin-home") {
             require __DIR__ . "/../views/admin-home.php";
@@ -56,7 +54,6 @@ class AdminController
 
     public function logout()
     {
-        // Delete cookie
         setcookie("admin_last_visit", "", time() - 3600);
 
         session_destroy();
